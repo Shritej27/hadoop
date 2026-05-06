@@ -1,0 +1,68 @@
+cd ~/DSBDAL_31265
+
+nano bubblesort.scala
+
+spark-shell
+
+:load bubblesort.scala
+
+
+val arr = Array(5, 2, 8, 1, 3)
+
+println("Before Sorting:")
+
+arr.foreach(x => print(x + " "))
+
+for(i <- 0 until arr.length - 1){
+
+    for(j <- 0 until arr.length - i - 1){
+
+        if(arr(j) > arr(j + 1)){
+
+            val temp = arr(j)
+
+            arr(j) = arr(j + 1)
+
+            arr(j + 1) = temp
+        }
+    }
+}
+
+val rdd = sc.parallelize(arr)
+
+println("\nSorted array:")
+
+rdd.collect().foreach(x => print(x + " "))
+
+
+spark-shell
+
+:paste
+CTRL + D
+
+val data = Seq(
+    "Spark is fast",
+    "Spark is fun",
+    "Scala is powerful"
+)
+
+val rdd = sc.parallelize(data)
+
+val words = rdd.flatMap(
+    line => line.split(" ")
+)
+
+val pairs = words.map(
+    word => (word, 1)
+)
+
+val counts = pairs.reduceByKey(
+    (a, b) => a + b
+)
+
+println("Word Count Result:")
+
+counts.collect().foreach(
+    x => println(x)
+)
+

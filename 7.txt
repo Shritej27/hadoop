@@ -1,0 +1,76 @@
+import nltk
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+from nltk.stem import PorterStemmer, WordNetLemmatizer
+from nltk import pos_tag
+from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
+
+nltk.download('punkt')
+nltk.download('punkt_tab')
+nltk.download('stopwords')
+nltk.download('averaged_perceptron_tagger_eng')
+nltk.download('averaged_perceptron_tagger')
+nltk.download('wordnet')
+
+text = """
+Artificial Intelligence is transforming the world.
+Machines are becoming intelligent and helping humans in many tasks.
+Learning algorithms are improving day by day.
+"""
+
+print("Original Text:\n", text)
+
+tokens = word_tokenize(text)
+print("\nTokens:\n", tokens)
+
+pos_tags = pos_tag(tokens)
+print("\nPOS Tags:\n", pos_tags)
+
+stop_words = set(stopwords.words('english'))
+
+filtered_tokens = [
+    word for word in tokens
+    if word.lower() not in stop_words
+]
+
+print("\nAfter Removing Stop Words:\n", filtered_tokens)
+
+stemmer = PorterStemmer()
+
+stemmed_words = [
+    stemmer.stem(word)
+    for word in filtered_tokens
+]
+
+print("\nStemmed Words:\n", stemmed_words)
+
+lemmatizer = WordNetLemmatizer()
+
+lemmatized_words = [
+    lemmatizer.lemmatize(word)
+    for word in filtered_tokens
+]
+
+print("\nLemmatized Words:\n", lemmatized_words)
+
+count_vectorizer = CountVectorizer()
+
+tf_matrix = count_vectorizer.fit_transform([text])
+
+print("\nFeature Names:\n",
+      count_vectorizer.get_feature_names_out())
+
+print("\nTerm Frequency Matrix:\n",
+      tf_matrix.toarray())
+
+tfidf_vectorizer = TfidfVectorizer()
+
+tfidf_matrix = tfidf_vectorizer.fit_transform([text])
+
+print("\nTF-IDF Feature Names:\n",
+      tfidf_vectorizer.get_feature_names_out())
+
+print("\nTF-IDF Matrix:\n",
+      tfidf_matrix.toarray())
+
+print("\nText Analytics Completed Successfully")

@@ -1,0 +1,94 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+data = {
+    'Name': ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
+    'Math': [85, 90, np.nan, 45, 200, 78, 88, -10],
+    'Science': [80, 85, 78, np.nan, 95, 82, 88, 91],
+    'English': [75, 88, 92, 60, 70, np.nan, 85, 89],
+    'Attendance': [90, 95, 85, 60, 110, 88, np.nan, 92]
+}
+
+df = pd.DataFrame(data)
+
+print("Dataset Created:\n", df)
+
+print("\nMissing Values:\n", df.isnull().sum())
+
+df['Math'] = df['Math'].fillna(df['Math'].mean())
+df['Science'] = df['Science'].fillna(df['Science'].mean())
+df['English'] = df['English'].fillna(df['English'].mean())
+df['Attendance'] = df['Attendance'].fillna(
+    df['Attendance'].mean()
+)
+
+df['Math'] = df['Math'].clip(0, 100)
+df['Attendance'] = df['Attendance'].clip(0, 100)
+
+print("\nAfter Handling Missing Values:")
+print(df)
+
+def detect_outliers(col):
+    Q1 = col.quantile(0.25)
+    Q3 = col.quantile(0.75)
+
+    IQR = Q3 - Q1
+
+    lower = Q1 - 1.5 * IQR
+    upper = Q3 + 1.5 * IQR
+
+    return (col < lower) | (col > upper)
+
+outliers_math = detect_outliers(df['Math'])
+
+print("\nOutliers in Math:")
+print(df[outliers_math])
+
+plt.figure(figsize=(10,5))
+
+sns.boxplot(
+    data=df[['Math', 'Science', 'English', 'Attendance']]
+)
+
+plt.title("Before Outlier Treatment")
+
+plt.show()
+
+def cap_outliers(col):
+    Q1 = col.quantile(0.25)
+    Q3 = col.quantile(0.75)
+
+    IQR = Q3 - Q1
+
+    lower = Q1 - 1.5 * IQR
+    upper = Q3 + 1.5 * IQR
+
+    return np.clip(col, lower, upper)
+
+df['Math'] = cap_outliers(df['Math'])
+
+print("\nAfter Outlier Treatment:")
+print(df)
+
+plt.figure(figsize=(10,5))
+
+sns.boxplot(
+    data=df[['Math', 'Science', 'English', 'Attendance']]
+)
+
+plt.title("After Outlier Treatment")
+
+plt.show()
+
+df['Attendance_log'] = np.log(df['Attendance'])
+
+print("\nAfter Transformation:")
+print(df)
+
+# print(df.describe())
+# print(df.info())
+
+print("\nFinal Cleaned Dataset:")
+print(df)

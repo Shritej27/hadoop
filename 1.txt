@@ -1,0 +1,73 @@
+import pandas as pd
+import numpy as np
+from sklearn.preprocessing import LabelEncoder
+
+url = "https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv"
+
+df = pd.read_csv(url)
+
+print("First 5 Rows of Dataset:")
+print(df.head())
+
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+print("\nStatistical Summary:")
+print(df.describe())
+
+print("\nDataset Info:")
+print(df.info())
+
+print("\nShape of Dataset:")
+print(df.shape)
+
+print("\nColumn Names:")
+print(df.columns)
+
+df['Age'] = df['Age'].fillna(df['Age'].mean())
+
+df['Embarked'] = df['Embarked'].fillna(
+    df['Embarked'].mode()[0]
+)
+
+numeric_cols = df.select_dtypes(include=np.number)
+
+df_normalized = (
+    numeric_cols - numeric_cols.min()
+) / (
+    numeric_cols.max() - numeric_cols.min()
+)
+
+print("\nNormalized Data:")
+print(df_normalized.head())
+
+le1 = LabelEncoder()
+le2 = LabelEncoder()
+
+df['Sex_encoded'] = le1.fit_transform(df['Sex'])
+
+df['Embarked_encoded'] = le2.fit_transform(
+    df['Embarked']
+)
+
+print("\nEncoded Data:")
+print(
+    df[
+        [
+            'Sex',
+            'Sex_encoded',
+            'Embarked',
+            'Embarked_encoded'
+        ]
+    ].head()
+)
+
+# df_onehot = pd.get_dummies(
+#     df,
+#     columns=['Sex', 'Embarked']
+# )
+
+# print(df_onehot.head())
+
+print("\nFinal Dataset Preview:")
+print(df.head())

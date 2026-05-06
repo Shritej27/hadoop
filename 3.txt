@@ -1,0 +1,88 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+url = "https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv"
+
+df = pd.read_csv(url)
+
+print("Overall Summary Statistics:\n")
+
+print(df.describe())
+
+group_stats = df.groupby('Sex')['Age'].agg(
+    ['mean', 'median', 'min', 'max', 'std']
+)
+
+print("\nGrouped Statistics (Age by Sex):\n")
+
+print(group_stats)
+
+class_counts = df['Pclass'].value_counts().tolist()
+
+print("\nList of counts for Pclass:\n")
+
+print(class_counts)
+
+# df['Age'].hist()
+# plt.title("Age Distribution")
+# plt.xlabel("Age")
+# plt.ylabel("Frequency")
+# plt.show()
+
+# sns.boxplot(x=df['Age'])
+# plt.title("Boxplot of Age")
+# plt.show()
+
+# df['Sex'].value_counts().plot(kind='bar')
+# plt.title("Count of Male vs Female")
+# plt.show()
+
+iris_url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/iris.csv"
+
+iris = pd.read_csv(iris_url)
+
+setosa = iris[iris['species'] == 'setosa']
+
+versicolor = iris[
+    iris['species'] == 'versicolor'
+]
+
+virginica = iris[
+    iris['species'] == 'virginica'
+]
+
+def print_stats(name, data):
+
+    print(f"\nStatistics for {name}:\n")
+
+    print("Mean:\n", data.mean())
+
+    print("\nStandard Deviation:\n", data.std())
+
+    print("\nPercentiles:\n")
+
+    print(
+        data.quantile([0.25, 0.5, 0.75])
+    )
+
+print_stats(
+    "Setosa",
+    setosa.select_dtypes(include=np.number)
+)
+
+print_stats(
+    "Versicolor",
+    versicolor.select_dtypes(include=np.number)
+)
+
+print_stats(
+    "Virginica",
+    virginica.select_dtypes(include=np.number)
+)
+
+# sns.pairplot(iris, hue='species')
+# plt.show()
+
+print("\nAssignment Completed Successfully")

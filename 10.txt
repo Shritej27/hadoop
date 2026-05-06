@@ -1,0 +1,68 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import confusion_matrix, classification_report
+
+# iris = load_iris()
+# X = iris.data
+# y = iris.target
+
+df = pd.read_csv("Iris.csv")
+
+X = df.iloc[:, 1:5].values
+y = df.iloc[:, 5].values
+
+print(df.head())
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0
+)
+
+model = GaussianNB()
+
+model.fit(X_train, y_train)
+
+print("\nModel trained successfully!")
+
+y_pred = model.predict(X_test)
+
+print("\nPredicted Values:\n", y_pred)
+
+cm = confusion_matrix(y_test, y_pred)
+
+print("\nConfusion Matrix:\n", cm)
+
+accuracy = np.sum(y_pred == y_test) / len(y_test)
+
+error_rate = 1 - accuracy
+
+print("\nAccuracy:", accuracy)
+print("Error Rate:", error_rate)
+
+print("\nClassification Report:\n")
+
+print(classification_report(y_test, y_pred))
+
+TP = cm[0][0]
+FP = sum(cm[:,0]) - TP
+FN = sum(cm[0,:]) - TP
+TN = np.sum(cm) - (TP + FP + FN)
+
+print("\nFor Class 0:")
+print("TP:", TP)
+print("FP:", FP)
+print("FN:", FN)
+print("TN:", TN)
+
+correct = np.sum(y_pred == y_test)
+incorrect = len(y_test) - correct
+
+plt.bar(['Correct', 'Incorrect'], [correct, incorrect])
+
+plt.title("Model Performance")
+plt.ylabel("Count")
+
+plt.show()
